@@ -27,7 +27,7 @@ Source: UCI Concrete Compressive Strength dataset, originally described by Yeh (
 
 Response: compressive strength (MPa).
 
-The training script counts exact duplicate rows and removes them programmatically. It writes the observed original, duplicate and unique counts to the evaluation output; it does not assume a count without checking the downloaded file.
+The training script counts exact duplicate rows and removes them programmatically. It also stores observed univariate ranges and a nearest-neighbour reference distribution to warn about extrapolation and unusual ingredient combinations. It writes the observed original, duplicate and unique counts to the evaluation output; it does not assume a count without checking the downloaded file.
 
 Reference: Yeh, I-C. (1998). Modeling of strength of high-performance concrete using artificial neural networks. *Cement and Concrete Research*, 28(12), 1797–1808. [UCI dataset](https://archive.ics.uci.edu/dataset/165/concrete+compressive+strength).
 
