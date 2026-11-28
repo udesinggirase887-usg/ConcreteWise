@@ -1,16 +1,26 @@
-# R
+# R legacy
 .Rhistory
 .RData
 .Ruserdata
 .Rproj.user/
 *.Rproj
 
-# Local/private data and fitted artifacts
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+.env
+.streamlit/secrets.toml
+
+# Local/private data and fitted model artifacts
 data/raw/*
 !data/raw/.gitkeep
 data/concrete_strength.csv
 data/concrete_strength_clean.csv
-data/prediction_history.csv\ndata/lab_validation_records.csv
+data/prediction_history.csv
+data/lab_validation_records.csv
 models/*
 !models/.gitkeep
 
@@ -21,13 +31,6 @@ outputs/*
 outputs_model_*.csv
 outputs_bart_*.csv
 
-# Secrets and deployment state
-.Renviron
+# Deployment state
 rsconnect/
 *.token
-
-# Self-contained local deployment bundle
-app/R/
-app/models/*
-!app/models/.gitkeep
-app/data/*.csv
