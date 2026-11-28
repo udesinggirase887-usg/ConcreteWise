@@ -47,17 +47,16 @@ posterior_predict <- function(newx) {
   s <- as.numeric(fit$sigma)
   if(nrow(f)!=length(s) && ncol(f)==length(s)) f <- t(f)
   if(nrow(f)!=length(s)) stop("Unexpected BART posterior draw dimensions.")
-  vapply(seq_len(ncol(f)),function(j) {
-    set.seed(2026+j)
-    f[,j]+stats::rnorm(nrow(f),0,s)
-  },numeric(nrow(f)))
+  noise <- matrix(stats::rnorm(length(f),mean=0,sd=rep(s,ncol(f))),
+    nrow=nrow(f),ncol=ncol(f))
+  f+noise
 }
-cal_draws <- posterior_predict(x_cal)
+set.seed(2027)\ncal_draws <- posterior_predict(x_cal)
 test_draws <- posterior_predict(x_test)
 interval_from_draws <- function(draws) {
   cbind(lower=apply(draws,2,stats::quantile,.025,names=FALSE),
     upper=apply(draws,2,stats::quantile,.975,names=FALSE),
-    point=colMeans(draws))
+    point=apply(draws,2,stats::median))
 }
 cal_int <- interval_from_draws(cal_draws)
 scores <- pmax(cal_int[,"lower"]-cal$Strength,
