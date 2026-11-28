@@ -28,7 +28,7 @@ def download_concrete_data(cache_dir: str | Path = "data/raw") -> pd.DataFrame:
     xls_path = cache / "Concrete_Data.xls"
     if not xls_path.exists():
         import requests
-    response = requests.get(UCI_URL, timeout=90)
+        response = requests.get(UCI_URL, timeout=90)
         response.raise_for_status()
         archive_path = cache / "concrete_strength.zip"
         archive_path.write_bytes(response.content)
@@ -237,7 +237,6 @@ def load_artifacts(model_dir: str | Path = MODEL_DIR):
         return None
     train = pd.read_csv(required[1])
     metadata = json.loads(required[2].read_text(encoding="utf-8"))
-    import arviz as az
     import arviz as az
     idata = az.from_netcdf(required[0])
     model, x_data = _build_model(train[FEATURES].to_numpy(), train[TARGET].to_numpy(), trees=int(metadata["metrics"]["trees"]))
