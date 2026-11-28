@@ -1,0 +1,26 @@
+import numpy as np
+
+from concretewise_core import conformal_expansion, predictive_interval, screening_category
+
+
+def test_predictive_interval_ordering():
+    draws = np.array([[1.0, 10.0], [2.0, 20.0], [3.0, 30.0], [4.0, 40.0]])
+    point, lower, upper = predictive_interval(draws, level=0.95)
+    assert np.all(lower <= point)
+    assert np.all(point <= upper)
+
+
+def test_conformal_expansion_nonnegative():
+    q = conformal_expansion(
+        np.array([1.0, 2.0, 3.0, 4.0]),
+        np.array([5.0, 6.0, 7.0, 8.0]),
+        np.array([0.0, 4.0, 9.0, 6.0]),
+        level=0.75,
+    )
+    assert q >= 0
+
+
+def test_screening_categories():
+    assert screening_category(30, 40, 30)[0] == "Lower-bound screen met"
+    assert screening_category(25, 35, 30)[0] == "Borderline / uncertain"
+    assert screening_category(10, 20, 30)[0] == "Target not supported"
