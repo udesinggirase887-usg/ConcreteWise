@@ -29,3 +29,28 @@ def test_screening_categories():
     assert screening_category(30, 40, 30)[0] == "Lower-bound screen met"
     assert screening_category(25, 35, 30)[0] == "Borderline / uncertain"
     assert screening_category(10, 20, 30)[0] == "Target not supported"
+
+
+
+def test_predictive_interval_rejects_invalid_level():
+    import pytest
+    with pytest.raises(ValueError):
+        predictive_interval(np.array([1.0, 2.0]), level=1.0)
+
+
+def test_predictive_interval_rejects_nonfinite_draws():
+    import pytest
+    with pytest.raises(ValueError):
+        predictive_interval(np.array([1.0, np.nan]))
+
+
+def test_conformal_rejects_mismatched_calibration_arrays():
+    import pytest
+    with pytest.raises(ValueError):
+        conformal_expansion(np.array([1.0, 2.0]), np.array([3.0]), np.array([2.0, 3.0]))
+
+
+def test_conformal_rejects_inverted_bounds():
+    import pytest
+    with pytest.raises(ValueError):
+        conformal_expansion(np.array([4.0]), np.array([3.0]), np.array([3.5]))
