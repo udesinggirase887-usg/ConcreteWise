@@ -104,6 +104,26 @@ ui <- navbarPage(
     tableOutput("history_table"),
     actionButton("refresh_history","Refresh history")
   ),
+  tabPanel("Lab validation", value="lab_validation",
+    h3("Record a laboratory result"),
+    p("Save an actual laboratory compressive-strength result alongside the most recent model prediction. These records are separate from the UCI training data and do not automatically retrain or recalibrate the model."),
+    sidebarLayout(
+      sidebarPanel(
+        textInput("lab_mix_id","Mix / batch identifier",placeholder="e.g. MIX-2026-001"),
+        textInput("lab_material_source","Material source",placeholder="Supplier / plant / source"),
+        numericInput("lab_test_age","Testing age (days)",value=28,min=1,max=365),
+        numericInput("lab_actual_strength","Actual laboratory strength (MPa)",value=NA,min=0,step=.1),
+        textAreaInput("lab_notes","Notes (optional)",rows=3),
+        actionButton("save_lab_validation","Save lab result",class="btn-primary")
+      ),
+      mainPanel(
+        h4("Latest prediction to be validated"),
+        uiOutput("lab_linked_prediction"),
+        h4("Recorded laboratory comparisons"),
+        tableOutput("lab_validation_table")
+      )
+    )
+  ),
   tabPanel("About",
     h3("About ConcreteWise"),
     p("ConcreteWise is an academic research prototype that translates Bayesian predictive modelling into an accessible concrete-strength screening workflow."),
