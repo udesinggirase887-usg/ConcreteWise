@@ -7,12 +7,8 @@ import zipfile
 from pathlib import Path
 from typing import Any
 
-import arviz as az
 import numpy as np
 import pandas as pd
-import pymc as pm
-import pymc_bart as pmb
-import requests
 from scipy.spatial.distance import cdist
 from sklearn.model_selection import train_test_split
 
@@ -31,7 +27,7 @@ def download_concrete_data(cache_dir: str | Path = "data/raw") -> pd.DataFrame:
     cache.mkdir(parents=True, exist_ok=True)
     xls_path = cache / "Concrete_Data.xls"
     if not xls_path.exists():
-        response = requests.get(UCI_URL, timeout=90)
+        import requests\n    response = requests.get(UCI_URL, timeout=90)
         response.raise_for_status()
         archive_path = cache / "concrete_strength.zip"
         archive_path.write_bytes(response.content)
@@ -228,7 +224,7 @@ def load_artifacts(model_dir: str | Path = MODEL_DIR):
         return None
     train = pd.read_csv(required[1])
     metadata = json.loads(required[2].read_text(encoding="utf-8"))
-    idata = az.from_netcdf(required[0])
+    import arviz as az\n    idata = az.from_netcdf(required[0])
     model, x_data = _build_model(train[FEATURES].to_numpy(), train[TARGET].to_numpy(), trees=int(metadata["metrics"]["trees"]))
     return {"model": model, "x_data": x_data, "idata": idata, "metadata": metadata}
 
