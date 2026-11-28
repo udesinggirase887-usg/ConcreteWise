@@ -6,7 +6,7 @@ ConcreteWise is a research prototype that turns a Bayesian Additive Regression T
 
 ## What is in this repository
 
-- **Shiny application** in `app/`: Home, Mix Calculator, Model Explanation, Research and Validation, Prediction History and About.
+- **Shiny application** in `app/`: Home, Mix Calculator, Model Explanation, Research and Validation, Prediction History, Lab Validation and About.
 - **Input and decision modules** in `R/`: validation, model loading, posterior prediction, screening logic and PDF report generation.
 - **Training pipeline** in `scripts/train_bart_model.R`: downloads the UCI data, removes exact duplicate rows, creates independent training/calibration/test partitions, trains BART and calibrates predictive intervals.
 - **Tests** in `tests/testthat/` and a GitHub Actions workflow in `.github/workflows/`.
@@ -78,7 +78,7 @@ The full BART configuration can take time to train. It creates:
 - `outputs/tables/bart_variable_inclusion.csv` — BART tree-variable inclusion summaries.
 - `data/concrete_strength_clean.csv` — cleaned dataset.
 
-Local model/data artefacts and prediction history are ignored by Git. Review any artifact and its size before deliberately adding it to a deployment bundle.
+Local model/data artefacts, prediction history and laboratory comparison records are ignored by Git. Review any artifact and its size before deliberately adding it to a deployment bundle.
 
 ## Testing
 
@@ -103,7 +103,7 @@ The original research poster's approximate performance figures are not hard-code
 - Historical UCI test coverage may be below the nominal 95%, particularly for stronger predicted mixes.
 - Split-conformal adjustment targets marginal coverage; subgroup undercoverage remains possible.
 - DART and heteroscedastic variance modelling need separate experiments and honest test evaluation.
-- The application has not been certified, deployed publicly or validated for production use.
+- The application has not been certified, deployed publicly or validated for production use. Lab Validation records predicted-versus-actual results locally but does not feed them into model training or recalibration.
 - Prediction history is stored locally in a CSV file; production hosting needs an explicit data-retention and access-control policy.
 
 ## Deployment
