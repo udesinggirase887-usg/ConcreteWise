@@ -84,7 +84,7 @@ if page == "Mix calculator":
         with target_col:
             target = st.selectbox("Target compressive strength (MPa)", [20, 25, 30, 35, 40, 45, 50], index=2)
         with level_col:
-            level = st.selectbox("Predictive interval", [0.90, 0.95, 0.99], index=1, format_func=lambda x: f"{int(x*100)}%")
+            level = 0.95\n            st.selectbox("Predictive interval", [0.95], index=0, format_func=lambda x: f"{int(x*100)}%")
         submitted = st.form_submit_button("Calculate strength", type="primary", use_container_width=True)
     if submitted:
         values["target_strength"] = float(target)
