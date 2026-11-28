@@ -12,7 +12,7 @@ members <- utils::unzip(zipfile,list=TRUE)$Name
 xls <- members[grepl("\\.xls$",members,ignore.case=TRUE)][1]
 if (is.na(xls)) stop("UCI Excel file not found in downloaded archive.")
 utils::unzip(zipfile,files=xls,exdir="data/raw",overwrite=TRUE)
-raw <- as.data.frame(readxl::read_excel(file.path("data/raw",xls),col_names=FALSE))
+raw <- as.data.frame(readxl::read_excel(file.path("data/raw",xls),col_names=TRUE))
 if (ncol(raw)!=9L) stop("Expected the UCI file to contain eight predictors and one response.")
 names(raw) <- c(concrete_predictors,"Strength")
 raw[] <- lapply(raw,as.numeric)
@@ -34,7 +34,7 @@ x_test <- as.matrix(test[,concrete_predictors,drop=FALSE])
 storage.mode(x_train) <- storage.mode(x_cal) <- storage.mode(x_test) <- "double"
 set.seed(2026)
 fit <- BART::wbart(x.train=x_train,y.train=train$Strength,
-  ntree=200,nskip=5000,ndpost=2000,printevery=250)
+  ntree=200,nskip=5000,ndpost=2000,nkeeptreedraws=2000,printevery=250)
 posterior_predict <- function(newx) {
   f <- as.matrix(predict(fit,newdata=newx))
   s <- as.numeric(fit$sigma)
@@ -76,21 +76,21 @@ metrics <- data.frame(N_original=n_original,N_exact_duplicates_removed=n_removed
  RMSE=rmse,MAE=mae,R_squared=r2,Coverage_95=mean(covered),
  Mean_interval_width=mean(test_hi-test_lo),
  Mean_interval_score=mean(interval_score(test_lo,test_hi,y)))
-write.csv(metrics,"outputs_model_metrics.csv",row.names=FALSE)
-write.csv(by_group,"outputs_model_coverage_by_strength.csv",row.names=FALSE)
+dir.create("outputs/tables",recursive=TRUE,showWarnings=FALSE)\nwrite.csv(metrics,"outputs/tables/model_metrics.csv",row.names=FALSE)
+write.csv(by_group,"outputs/tables/model_coverage_by_strength.csv",row.names=FALSE)
 write.csv(data.frame(Actual=y,Predicted=pred,Lower95=test_lo,Upper95=test_hi,
- Covered=covered,PredictedGroup=groups),"outputs_model_test_predictions.csv",row.names=FALSE)
+ Covered=covered,PredictedGroup=groups),"outputs/tables/model_test_predictions.csv",row.names=FALSE)
 imp <- data.frame(Variable=names(fit$varcount.mean),
  InclusionCount=as.numeric(fit$varcount.mean))
 imp$RelativeInclusion <- imp$InclusionCount/sum(imp$InclusionCount)
-write.csv(imp,"outputs_bart_variable_inclusion.csv",row.names=FALSE)
+write.csv(imp,"outputs/tables/bart_variable_inclusion.csv",row.names=FALSE)
 domain <- list(min=vapply(dat[,concrete_predictors,drop=FALSE],min,numeric(1)),
  max=vapply(dat[,concrete_predictors,drop=FALSE],max,numeric(1)))
 metadata <- list(model="BART (BART::wbart)",ntree=200,nskip=5000,ndpost=2000,
  calibration_method="Independent split-conformal interval expansion",
  nominal_level=.95,trained_at=as.character(Sys.time()),n_original=n_original,
  n_duplicates_removed=n_removed,n_unique=nrow(dat),n_train=nrow(train),
- n_calibration=nrow(cal),n_test=nrow(test),test_metrics=metrics)
+ n_calibration=nrow(cal),n_test=nrow(test),test_metrics=metrics,coverage_by_strength=by_group)
 artifact <- list(fit=fit,domain=domain,predictor_names=concrete_predictors,
  calibration_q=calibration_q,metadata=metadata,importance=imp)
 saveRDS(artifact,"models/bart_concrete_model.rds")
