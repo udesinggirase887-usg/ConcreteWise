@@ -155,7 +155,56 @@ server <- function(input, output, session) {
   output$history_table <- shiny::renderTable(history_data(),digits=2)
   shiny::observeEvent(input$refresh_history,{history_data()})
 
-  output$download_report <- shiny::downloadHandler(
+
+  output$lab_linked_prediction <- shiny::renderUI({
+    z <- result()
+    if(is.null(z)) return(shiny::div(class="notice notice-warning",
+      "First create a prediction in the Mix Calculator. The lab record will be linked to that latest prediction."))
+    shiny::div(class="notice",
+      shiny::strong(paste0(round(z$prediction$prediction,2)," MPa predicted")),
+      shiny::p(paste("95% interval:",round(z$prediction$lower,2),"to",
+        round(z$prediction$upper,2),"MPa | Target:",z$target,"MPa")))
+  })
+  lab_file <- file.path(project_root,"data","lab_validation_records.csv")
+  shiny::observeEvent(input$save_lab_validation,{
+    z <- result()
+    if(is.null(z)) {
+      shiny::showNotification("Create a prediction before recording a laboratory result.",type="error")
+      return()
+    }
+    tryCatch({
+      mix_id <- trimws(input$lab_mix_id)
+      material_source <- trimws(input$lab_material_source)
+      actual <- input$lab_actual_strength
+      test_age <- input$lab_test_age
+      if(!nzchar(mix_id) || !nzchar(material_source))
+        stop("Enter both a mix identifier and material source.")
+      if(length(actual)!=1L || !is.finite(actual) || actual<0)
+        stop("Enter a valid non-negative laboratory strength.")
+      if(length(test_age)!=1L || !is.finite(test_age) || test_age<1 || test_age>365)
+        stop("Testing age must be between 1 and 365 days.")
+      row <- data.frame(
+        RecordedAt=as.character(Sys.time()),MixID=mix_id,MaterialSource=material_source,
+        PredictionDate=z$created,PredictionAgeDays=z$inputs[["Age"]],
+        TestingAgeDays=test_age,TargetMPa=z$target,
+        PredictedMPa=z$prediction$prediction,Lower95MPa=z$prediction$lower,
+        Upper95MPa=z$prediction$upper,ActualMPa=actual,
+        PredictionErrorMPa=actual-z$prediction$prediction,
+        AbsoluteErrorMPa=abs(actual-z$prediction$prediction),
+        ActualWithinInterval=(actual>=z$prediction$lower && actual<=z$prediction$upper),
+        Notes=if(is.null(input$lab_notes)) "" else input$lab_notes,
+        check.names=FALSE)
+      if(file.exists(lab_file))
+        utils::write.table(row,lab_file,sep=",",row.names=FALSE,col.names=FALSE,append=TRUE)
+      else utils::write.csv(row,lab_file,row.names=FALSE)
+      shiny::showNotification("Laboratory comparison saved locally.",type="message")
+    },error=function(e) shiny::showNotification(conditionMessage(e),type="error"))
+  })
+  output$lab_validation_table <- shiny::renderTable({
+    if(!file.exists(lab_file)) return(NULL)
+    tryCatch(utils::read.csv(lab_file,check.names=FALSE),error=function(e)NULL)
+  },digits=2)
+\n  output$download_report <- shiny::downloadHandler(
     filename=function() paste0("ConcreteWise_report_",
       format(Sys.Date(),"%Y%m%d"),".pdf"),
     content=function(file) {
