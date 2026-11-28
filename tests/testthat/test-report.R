@@ -1,4 +1,7 @@
-source("R/generate_report.R")
+root <- getwd()
+if(!file.exists(file.path(root,"R","validate_inputs.R")))
+  root <- normalizePath(file.path(root,"../.."),mustWork=TRUE)
+source(file.path(root,"R","generate_report.R"))
 test_that("PDF report generation writes a PDF file", {
   f <- tempfile(fileext=".pdf")
   inputs <- c(Cement=350,BlastFurnaceSlag=0,FlyAsh=0,Water=180,
