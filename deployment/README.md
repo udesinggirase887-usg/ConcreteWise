@@ -1,32 +1,32 @@
-# Deployment notes
+# Streamlit deployment guide
 
-## Run locally first
-1. Install R 4.3+ and RStudio.
-2. From the repository root run `source("R/00_setup.R")`.
-3. Run `source("scripts/train_bart_model.R")`. The full research configuration uses 200 trees, 5,000 burn-in sweeps and 2,000 retained posterior draws; training can take time.
-4. Confirm that `models/bart_concrete_model.rds` exists. Review `outputs/tables/model_metrics.csv` and `outputs/tables/model_coverage_by_strength.csv`.
-5. Start the app with `shiny::runApp("app")`.
+ConcreteWise is a Python-only Streamlit application.
 
-## Prepare a self-contained shinyapps.io bundle
-The app reads helper functions and the trained model from the application root. The repository keeps fitted models out of Git, so prepare a local deployment bundle after training:
+## Deploy with Streamlit Community Cloud
 
-```r
-dir.create("app/R", recursive=TRUE, showWarnings=FALSE)
-file.copy("R", "app", recursive=TRUE)
-dir.create("app/models", recursive=TRUE, showWarnings=FALSE)
-file.copy("models/bart_concrete_model.rds", "app/models", overwrite=TRUE)
-```
+1. Open [Streamlit Community Cloud](https://share.streamlit.io/).
+2. Sign in using the GitHub account that can access this repository.
+3. Choose **Create app** and select `udesinggirase887-usg/ConcreteWise`.
+4. Select the `main` branch and set the main file path to `streamlit_app.py`.
+5. Deploy using Python 3.11 as specified by `runtime.txt`.
+6. Review the build logs. Resolve dependency or memory errors before sharing the app URL.
 
-Then install `rsconnect`, configure your account token locally with `rsconnect::setAccountInfo()` (never commit the token), and deploy:
+## Model artifact requirement
 
-```r
-rsconnect::deployApp("app")
-```
+The repository intentionally does not contain a fitted BART posterior. The dashboard can start without it, but prediction is disabled until a genuine model has been trained and the required files are made available in the app's `models/` directory:
 
-Open the hosted URL and test it with non-sensitive sample inputs. This repository contains deployment instructions only; no hosted deployment is currently configured or completed.
+- `pymc_bart_posterior.nc`
+- `training_data.csv`
+- `model_metadata.json`
 
-## Production cautions
-- Review the model artifact size and the hosting provider's memory/time limits before deployment.
-- The app stores prediction history and laboratory comparisons as local CSV files. Ephemeral hosting filesystems may not persist these records; use an appropriately secured database and retention policy before real users rely on history.
-- Do not expose mix/batch records publicly. Configure access control before collecting real project data.
-- A hosted demonstration is not construction-site validation or engineering certification.
+Training is computationally intensive (200 trees, 5,000 tuning iterations, 2,000 posterior draws, two chains). Train and validate the model in an environment with sufficient CPU/RAM, then manage the resulting artifacts securely. Do not commit large model files or private project data to Git by default.
+
+## Before sharing a public app
+
+- Confirm that model artifacts load successfully.
+- Run the full Python test suite.
+- Verify predictions using known, non-sensitive sample mixes.
+- Check app memory and startup time on the chosen hosting tier.
+- Do not collect confidential mix designs or batch records without access control, secure storage and a retention policy.
+
+A hosted demonstration is not construction-site validation, structural certification, IS-code compliance, or batch acceptance.
