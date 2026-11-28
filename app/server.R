@@ -150,7 +150,10 @@ server <- function(input, output, session) {
     model$metadata$coverage_by_strength
   },digits=3)
 
+  history_refresh <- shiny::reactiveVal(0)
   history_data <- shiny::reactive({
+    history_refresh()
+    result()
     if(!file.exists(history_file)) return(NULL)
     tryCatch(utils::read.csv(history_file,check.names=FALSE),
       error=function(e)NULL)
