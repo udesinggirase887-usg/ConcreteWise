@@ -47,6 +47,8 @@ server <- function(input, output, session) {
         stop("Enter a valid positive target strength in MPa.")
       checked <- validate_mix_inputs(mix_values(),
         if(!is.null(model)) model$domain else NULL)
+      if(!is.null(model)) checked$warnings <- unique(c(checked$warnings,
+        joint_domain_warning(checked$values,model$joint_domain)))
       if(is.null(model))
         stop("Prediction engine is not configured. Run scripts/train_bart_model.R first.")
       pred <- predict_concrete_strength(model,checked$values)
@@ -113,10 +115,10 @@ server <- function(input, output, session) {
       ggplot2::geom_segment(ggplot2::aes(x=p$lower,xend=p$upper,y=1,yend=1),
         linewidth=3,colour=cols,lineend="round") +
       ggplot2::geom_point(ggplot2::aes(x=p$prediction,y=1),size=5,colour="#183B56") +
-      ggplot2::geom_hline(yintercept=z$target,linetype="dashed",
+      ggplot2::geom_vline(xintercept=z$target,linetype="dashed",
         colour="#D97706",linewidth=1) +
-      ggplot2::scale_x_continuous(NULL,breaks=NULL) +
-      ggplot2::labs(y="Strength (MPa)",title="Predictive interval and target") +
+      ggplot2::scale_y_continuous(NULL,breaks=NULL) +
+      ggplot2::labs(x="Strength (MPa)",title="Predictive interval and target") +
       ggplot2::theme_minimal(base_size=13)
     plotly::ggplotly(g)
   })
@@ -186,6 +188,7 @@ server <- function(input, output, session) {
     },error=function(e) shiny::showNotification(conditionMessage(e),type="error"))
   })
   output$lab_validation_table <- shiny::renderTable({
+    lab_refresh()
     if(!file.exists(lab_file)) return(NULL)
     tryCatch(utils::read.csv(lab_file,check.names=FALSE),error=function(e)NULL)
   },digits=2)
