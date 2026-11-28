@@ -1,100 +1,91 @@
 # ConcreteWise — Bayesian Concrete Strength Prediction & Safety Assistant
 
-ConcreteWise is an academic research prototype for uncertainty-aware prediction of concrete compressive strength. The primary user interface is now a **Python + Streamlit dashboard**, backed by a genuine **PyMC-BART** model. The earlier R/Shiny implementation is retained in the repository as a research/legacy reference; it is no longer the primary application.
+ConcreteWise is an academic research prototype for uncertainty-aware prediction of concrete compressive strength. This repository is **Python-only**: the application is built with Streamlit and the modelling workflow uses genuine Bayesian Additive Regression Trees (BART) through PyMC-BART. No R or Shiny code is part of this repository.
 
 > **Safety boundary:** ConcreteWise is a preliminary research screening assistant. It is not structural design software, IS-code compliance checking, concrete acceptance, certification, or a guarantee of achieved strength. Laboratory testing and qualified civil/structural engineering judgement remain essential.
 
-## Open the application
+## Application
 
-The Streamlit application entry point is `streamlit_app.py`. The repository is prepared for Streamlit Community Cloud deployment, but **a public hosted URL has not yet been created** because deployment requires authorization in the repository owner's Streamlit Cloud account.
+- Entry point: `streamlit_app.py`
+- Core modelling and validation: `concretewise_core.py`
+- Python dependencies: `requirements.txt`
+- Automated tests: `tests_python/`
 
-To run locally, install the packages in `requirements.txt` and launch:
-
-```bash
-streamlit run streamlit_app.py
-```
-
-The app includes:
-- Eight concrete mix inputs (kg/m³) and age (days)
-- Target-strength presets (20–50 MPa)
-- Input-range and unusual-combination warnings
-- Posterior predictive point estimate and 90/95/99% interval display
-- Preliminary target-screening categories
-- BART variable-inclusion display when the diagnostic is available
-- Downloadable PDF prediction summary
-- Model status and held-out evaluation page
-
-## Model and data
-
-Dataset: [UCI Concrete Compressive Strength](https://archive.ics.uci.edu/dataset/165/concrete+compressive+strength), originally described by Yeh (1998). It contains eight predictors: cement, blast-furnace slag, fly ash, water, superplasticizer, coarse aggregate, fine aggregate and age. The response is compressive strength in MPa.
-
-The Python implementation uses PyMC-BART:
-- 200 regression trees
-- 5,000 tuning/burn-in iterations
-- 2,000 posterior draws
-- Two chains, one CPU core (to limit concurrent memory pressure)
-- 60% training / 20% calibration / 20% final-test partition
-- Independent split-conformal expansion of the predictive interval
-
-The posterior predictive interval includes residual-scale uncertainty: posterior draws of the BART regression function are combined with draws of the residual standard deviation. This is a predictive interval for a future observation, not merely a credible interval for the conditional mean.
-
-The calibration partition is used only to calculate the interval expansion. The final test partition is kept separate until final evaluation. RMSE, MAE, R², empirical coverage and mean interval width are calculated from that test partition and saved as artifacts. No performance values are pre-filled or invented.
-
-## Training the model
-
-The dashboard does not automatically launch a large BART training job when it opens. If no trained artifacts are present, the **Model & validation** page explains this and provides a deliberate training action. Full training may take substantial time and CPU/RAM. The model is not considered ready for predictions until training and artifact saving complete successfully.
-
-Training creates local artifacts under `models/`:
-- `pymc_bart_posterior.nc`
-- `training_data.csv`
-- `model_metadata.json`
-- `variable_importance.csv` (when the PyMC-BART diagnostic is available)
-- `test_predictions.csv`
-
-These fitted artifacts and source data are excluded from Git by default. They must be managed as deployment artifacts rather than committed blindly.
-
-## Python stack
-
-- Python 3.11
-- Streamlit
-- PyMC and PyMC-BART
-- ArviZ, NumPy, pandas, SciPy, scikit-learn
-- ReportLab for PDF output
-- pytest for lightweight automated tests
-
-Install dependencies with:
+Run locally:
 
 ```bash
 python -m pip install -r requirements.txt
+streamlit run streamlit_app.py
 ```
+
+A public hosted URL has **not** been created yet. Deployment requires the repository owner's authorization in a hosting account.
+
+## Features currently present in the dashboard
+
+- Eight concrete mix inputs: cement, blast-furnace slag, fly ash, water, superplasticizer, coarse aggregate, fine aggregate and age
+- Target-strength presets from 20 to 50 MPa
+- Input validation against observed training ranges and unusual joint combinations
+- Posterior predictive estimate and 95% interval
+- Preliminary target-screening categories
+- BART variable-inclusion chart when the diagnostic artifact is available
+- Downloadable PDF prediction summary
+- Explicit model-training action; no automatic expensive training on app startup
+- Model and held-out evaluation status page
+
+## Dataset and model
+
+Dataset: [UCI Concrete Compressive Strength](https://archive.ics.uci.edu/dataset/165/concrete+compressive+strength), originally described by Yeh (1998). The response is compressive strength in MPa and the eight predictors are mix ingredients and concrete age.
+
+The configured PyMC-BART training workflow uses:
+- 200 regression trees
+- 5,000 tuning iterations
+- 2,000 posterior draws
+- Two chains and one CPU core
+- 60% training / 20% calibration / 20% final-test partition
+- Independent split-conformal expansion of predictive intervals
+
+Posterior predictive draws combine BART function draws with posterior residual-scale noise. The calibration partition is used only for conformal interval expansion; the final test partition is held out until final evaluation. RMSE, MAE, R², empirical coverage and mean interval width are calculated from the test partition, not hard-coded.
+
+Training may take substantial time and CPU/RAM. It is not automatically started when the dashboard opens. Predictions remain unavailable until genuine model artifacts have been trained and saved.
+
+## Model artifacts
+
+Training writes artifacts under `models/`:
+- `pymc_bart_posterior.nc`
+- `training_data.csv`
+- `model_metadata.json`
+- `variable_importance.csv` when supported by the installed PyMC-BART diagnostic
+- `test_predictions.csv`
+
+Raw data and fitted model artifacts are excluded from Git. Manage them as deployment artifacts rather than committing them blindly.
 
 ## Tests
 
-Run the lightweight core tests with:
+Run:
 
 ```bash
 pytest -q tests_python
 ```
 
-GitHub Actions runs these tests on pushes and pull requests. The automated tests cover interval calculations, conformal expansion and screening categories. They do not replace a full BART training run, numerical convergence review, or live hosted-app validation.
+GitHub Actions runs the lightweight Python core tests on pushes and pull requests. These tests cover predictive interval ordering, conformal expansion and screening categories. They do not replace a full BART training run, convergence diagnostics, or live hosted-app validation.
 
-## Research limitations
+## Limitations and research integrity
 
-- No local concrete laboratory or construction-site dataset has been used for validation.
+- No local concrete laboratory or construction-site dataset has yet been used for validation.
 - Split-conformal calibration targets marginal coverage under exchangeability; it does not guarantee coverage for every strength subgroup or future construction environment.
-- BART does not extrapolate reliably outside the training domain. The app warns about out-of-range inputs and unusual joint combinations; it does not silently clip values.
-- DART and heteroscedastic BART remain possible future research extensions and are not claimed to be implemented.
-- The app is not certified and must not be used to approve a concrete batch or replace standard specimen testing.
+- BART does not extrapolate reliably outside its training domain. The app warns about out-of-range inputs and unusual joint combinations; it does not silently clip values.
+- DART and heteroscedastic BART are future research extensions, not implemented features.
+- The app is not certified and must not approve a concrete batch or replace standard specimen testing.
 
 ## Repository structure
 
 ```text
-streamlit_app.py          # Primary Python dashboard
-concretewise_core.py      # PyMC-BART training, prediction, calibration and validation
+streamlit_app.py          # Streamlit dashboard
+concretewise_core.py      # PyMC-BART training, prediction and calibration
 requirements.txt          # Python dependencies
 tests_python/             # Python tests
-.github/workflows/        # GitHub Actions checks
-R/, app/, scripts/        # Earlier R/Shiny research implementation retained for reference
+.github/workflows/        # Python CI
+deployment/               # Streamlit deployment guide
 ```
 
 ## Reference
