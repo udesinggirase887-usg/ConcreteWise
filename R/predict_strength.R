@@ -12,13 +12,13 @@ predict_concrete_strength <- function(model, values, level = 0.95) {
   if(nrow(f_draws)!=length(sigma_draws))
     stop("BART posterior draw dimensions do not match residual-scale draws.")
   y_draws <- as.numeric(f_draws[,1])+stats::rnorm(nrow(f_draws),0,sigma_draws)
-  alpha <- (1-level)/2
-  raw_lower <- unname(stats::quantile(y_draws,alpha,names=FALSE))
-  raw_upper <- unname(stats::quantile(y_draws,1-alpha,names=FALSE))
-  q <- model$calibration_q
-  lower <- raw_lower-q
-  upper <- raw_upper+q
-  point <- stats::median(y_draws)
+  raw <- predictive_interval_from_draws(matrix(y_draws,ncol=1),level)
+  raw_lower <- raw[1,"lower"]
+  raw_upper <- raw[1,"upper"]
+  adjusted <- expand_predictive_interval(raw_lower,raw_upper,model$calibration_q)
+  lower <- adjusted$lower
+  upper <- adjusted$upper
+  point <- raw[1,"point"]
   if(!(lower<=point && point<=upper))
     stop("Predictive interval integrity check failed.")
   list(prediction=point,lower=lower,upper=upper,width=upper-lower,
