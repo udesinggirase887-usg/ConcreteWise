@@ -10,7 +10,7 @@ server <- function(input, output, session) {
   source(file.path(project_root,"R","safety_assessment.R"),local=TRUE)
   source(file.path(project_root,"R","load_model.R"),local=TRUE)
   source(file.path(project_root,"R","predict_strength.R"),local=TRUE)
-  source(file.path(project_root,"R","generate_report.R"),local=TRUE)
+  source(file.path(project_root,"R","generate_report.R"),local=TRUE)\n  source(file.path(project_root,"R","record_lab_validation.R"),local=TRUE)
   model <- load_concrete_model(file.path(project_root,"models","bart_concrete_model.rds"))
   result <- shiny::reactiveVal(NULL)
   history_file <- file.path(project_root,"data","prediction_history.csv")
@@ -173,27 +173,9 @@ server <- function(input, output, session) {
       return()
     }
     tryCatch({
-      mix_id <- trimws(input$lab_mix_id)
-      material_source <- trimws(input$lab_material_source)
-      actual <- input$lab_actual_strength
-      test_age <- input$lab_test_age
-      if(!nzchar(mix_id) || !nzchar(material_source))
-        stop("Enter both a mix identifier and material source.")
-      if(length(actual)!=1L || !is.finite(actual) || actual<0)
-        stop("Enter a valid non-negative laboratory strength.")
-      if(length(test_age)!=1L || !is.finite(test_age) || test_age<1 || test_age>365)
-        stop("Testing age must be between 1 and 365 days.")
-      row <- data.frame(
-        RecordedAt=as.character(Sys.time()),MixID=mix_id,MaterialSource=material_source,
-        PredictionDate=z$created,PredictionAgeDays=z$inputs[["Age"]],
-        TestingAgeDays=test_age,TargetMPa=z$target,
-        PredictedMPa=z$prediction$prediction,Lower95MPa=z$prediction$lower,
-        Upper95MPa=z$prediction$upper,ActualMPa=actual,
-        PredictionErrorMPa=actual-z$prediction$prediction,
-        AbsoluteErrorMPa=abs(actual-z$prediction$prediction),
-        ActualWithinInterval=(actual>=z$prediction$lower && actual<=z$prediction$upper),
-        Notes=if(is.null(input$lab_notes)) "" else input$lab_notes,
-        check.names=FALSE)
+      row <- build_lab_validation_record(z,input$lab_mix_id,
+        input$lab_material_source,input$lab_actual_strength,
+        input$lab_test_age,input$lab_notes %||% "")
       if(file.exists(lab_file))
         utils::write.table(row,lab_file,sep=",",row.names=FALSE,col.names=FALSE,append=TRUE)
       else utils::write.csv(row,lab_file,row.names=FALSE)
