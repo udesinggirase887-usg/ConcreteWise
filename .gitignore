@@ -1,10 +1,3 @@
-# R legacy
-.Rhistory
-.RData
-.Ruserdata
-.Rproj.user/
-*.Rproj
-
 # Python
 __pycache__/
 *.py[cod]
@@ -30,7 +23,3 @@ outputs/*
 !outputs/tables/.gitkeep
 outputs_model_*.csv
 outputs_bart_*.csv
-
-# Deployment state
-rsconnect/
-*.token
