@@ -1,0 +1,10 @@
+.Rhistory
+.RData
+.Rproj.user/
+.Ruserdata
+data/raw/*
+!data/raw/.gitkeep
+outputs/*
+!outputs/figures/.gitkeep
+!outputs/tables/.gitkeep
+*.Rproj
