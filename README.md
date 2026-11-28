@@ -88,7 +88,7 @@ install.packages("testthat")
 testthat::test_dir("tests/testthat")
 ```
 
-GitHub Actions runs the same unit tests on pushes and pull requests. Tests cover input validation, domain warnings, screening categories and PDF generation. They do not replace an end-to-end run with the actual trained model.
+GitHub Actions runs the same unit tests on pushes and pull requests. Tests cover input validation, univariate and joint-domain warnings, a small fitted BART prediction, predictive-interval and conformal calculations, screening categories, laboratory comparison records, PDF generation and Shiny UI/server loading. They do not replace a full production-configuration training run or a live hosted-app test.
 
 ## Prediction interval explained
 
