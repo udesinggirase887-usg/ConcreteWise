@@ -25,3 +25,9 @@ outputs_bart_*.csv
 .Renviron
 rsconnect/
 *.token
+
+# Self-contained local deployment bundle
+app/R/
+app/models/*
+!app/models/.gitkeep
+app/data/*.csv
