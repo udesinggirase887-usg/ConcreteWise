@@ -166,7 +166,8 @@ server <- function(input, output, session) {
       shiny::p(paste("95% interval:",round(z$prediction$lower,2),"to",
         round(z$prediction$upper,2),"MPa | Target:",z$target,"MPa")))
   })
-  lab_file <- file.path(project_root,"data","lab_validation_records.csv")\n  lab_refresh <- shiny::reactiveVal(0)
+  lab_file <- file.path(project_root,"data","lab_validation_records.csv")
+  lab_refresh <- shiny::reactiveVal(0)
   shiny::observeEvent(input$save_lab_validation,{
     z <- result()
     if(is.null(z)) {
@@ -180,7 +181,8 @@ server <- function(input, output, session) {
       if(file.exists(lab_file))
         utils::write.table(row,lab_file,sep=",",row.names=FALSE,col.names=FALSE,append=TRUE)
       else utils::write.csv(row,lab_file,row.names=FALSE)
-      lab_refresh(lab_refresh()+1)\n      shiny::showNotification("Laboratory comparison saved locally.",type="message")
+      lab_refresh(lab_refresh()+1)
+      shiny::showNotification("Laboratory comparison saved locally.",type="message")
     },error=function(e) shiny::showNotification(conditionMessage(e),type="error"))
   })
   output$lab_validation_table <- shiny::renderTable({
