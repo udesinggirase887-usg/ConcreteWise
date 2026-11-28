@@ -1,12 +1,18 @@
 server <- function(input, output, session) {
-  source("R/validate_inputs.R",local=TRUE)
-  source("R/safety_assessment.R",local=TRUE)
-  source("R/load_model.R",local=TRUE)
-  source("R/predict_strength.R",local=TRUE)
-  source("R/generate_report.R",local=TRUE)
-  model <- load_concrete_model()
+  candidates <- unique(c(getwd(),normalizePath(file.path(getwd(),".."),mustWork=FALSE),
+                         normalizePath(file.path(getwd(),"../.."),mustWork=FALSE)))
+  valid_root <- candidates[vapply(candidates,function(p)
+    file.exists(file.path(p,"R","validate_inputs.R")),logical(1))]
+  if(!length(valid_root)) stop("Could not locate the ConcreteWise repository root.")
+  project_root <- valid_root[[1]]
+  source(file.path(project_root,"R","validate_inputs.R"),local=TRUE)
+  source(file.path(project_root,"R","safety_assessment.R"),local=TRUE)
+  source(file.path(project_root,"R","load_model.R"),local=TRUE)
+  source(file.path(project_root,"R","predict_strength.R"),local=TRUE)
+  source(file.path(project_root,"R","generate_report.R"),local=TRUE)
+  model <- load_concrete_model(file.path(project_root,"models","bart_concrete_model.rds"))
   result <- reactiveVal(NULL)
-  history_file <- file.path("data","prediction_history.csv")
+  history_file <- file.path(project_root,"data","prediction_history.csv")
   observeEvent(input$go_calculator, updateNavbarPage(session,"main_nav","calculator"))
   output$model_status <- renderUI({
     if (is.null(model)) div(class="notice notice-warning",
@@ -43,7 +49,7 @@ server <- function(input, output, session) {
       row <- data.frame(Timestamp=obj$created,as.list(checked$values),
         Target=target,Predicted=pred$prediction,Lower95=pred$lower,Upper95=pred$upper,
         Assessment=assess$label,check.names=FALSE)
-      dir.create("data",showWarnings=FALSE)
+      dir.create(file.path(project_root,"data"),showWarnings=FALSE)
       if (file.exists(history_file)) utils::write.table(row,history_file,sep=",",
         row.names=FALSE,col.names=FALSE,append=TRUE)
       else utils::write.csv(row,history_file,row.names=FALSE)
