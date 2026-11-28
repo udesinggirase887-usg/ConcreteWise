@@ -36,7 +36,7 @@ set.seed(2026)
 fit <- BART::wbart(x.train=x_train,y.train=train$Strength,
   ntree=200,nskip=5000,ndpost=2000,nkeeptreedraws=2000,printevery=250)
 posterior_predict <- function(newx) {
-  f <- as.matrix(predict(fit,newdata=newx))
+  f <- as.matrix(predict(fit,newdata=newx,mu=fit$mu))
   s <- as.numeric(fit$sigma)
   if (nrow(f)!=length(s) && ncol(f)==length(s)) f <- t(f)
   if (nrow(f)!=length(s)) stop("Unexpected BART posterior prediction dimensions.")
