@@ -1,10 +1,27 @@
+# R
 .Rhistory
 .RData
-.Rproj.user/
 .Ruserdata
+.Rproj.user/
+*.Rproj
+
+# Local/private data and fitted artifacts
 data/raw/*
 !data/raw/.gitkeep
+data/concrete_strength.csv
+data/concrete_strength_clean.csv
+data/prediction_history.csv
+models/*
+!models/.gitkeep
+
+# Generated outputs
 outputs/*
 !outputs/figures/.gitkeep
 !outputs/tables/.gitkeep
-*.Rproj
+outputs_model_*.csv
+outputs_bart_*.csv
+
+# Secrets and deployment state
+.Renviron
+rsconnect/
+*.token
