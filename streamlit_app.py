@@ -43,7 +43,7 @@ st.markdown("""
 
 with st.sidebar:
     st.markdown("### 🏗️ ConcreteWise")
-    page = st.radio("Workspace", ["Mix calculator", "Model & validation", "About"], label_visibility="collapsed")
+    page = st.radio("Workspace", ["Mix calculator", "Model & validation", "Prediction history", "Lab validation", "About"], label_visibility="collapsed")
     st.divider()
     st.caption("Research prototype · UCI concrete-strength data")
     st.caption("Not a structural design or batch-acceptance tool.")
@@ -82,7 +82,8 @@ if page == "Mix calculator":
                 )
         target_col, level_col = st.columns(2)
         with target_col:
-            target = st.selectbox("Target compressive strength (MPa)", [20, 25, 30, 35, 40, 45, 50], index=2)
+            target_choice = st.selectbox("Target compressive strength (MPa)", [20, 25, 30, 35, 40, 45, 50, "Custom"], index=2)
+            target = st.number_input("Custom target (MPa)", min_value=1.0, max_value=150.0, value=30.0, step=1.0) if target_choice == "Custom" else float(target_choice)
         with level_col:
             level = 0.95
             st.caption("Predictive interval: 95%")
@@ -96,6 +97,10 @@ if page == "Mix calculator":
                 with st.spinner("Generating posterior predictive draws…"):
                     result = predict_mix(artifacts, values, level=level)
                 st.session_state["last_result"] = {"values": values, "result": result}
+                history_path = Path("data/prediction_history.csv")
+                history_path.parent.mkdir(parents=True, exist_ok=True)
+                row = {**values, "prediction_mpa": result["prediction"], "lower_mpa": result["lower"], "upper_mpa": result["upper"], "screening": result["category"], "timestamp": datetime.now().isoformat(timespec="seconds")}
+                pd.DataFrame([row]).to_csv(history_path, mode="a", header=not history_path.exists(), index=False)
             except Exception as exc:
                 st.error(f"Prediction was not generated: {exc}")
     saved = st.session_state.get("last_result")
@@ -152,6 +157,40 @@ if page == "Mix calculator":
         pdf.drawString(48, y_pos - 10, "Research screening only — not structural approval or batch acceptance.")
         pdf.save()
         st.download_button("Download PDF report", buffer.getvalue(), "concretewise_prediction.pdf", "application/pdf")
+
+elif page == "Prediction history":
+    st.subheader("Prediction history")
+    history_path = Path("data/prediction_history.csv")
+    if history_path.exists():
+        history = pd.read_csv(history_path)
+        st.dataframe(history.sort_values("timestamp", ascending=False), use_container_width=True, hide_index=True)
+        st.download_button("Download history CSV", history.to_csv(index=False), "concretewise_prediction_history.csv", "text/csv")
+    else:
+        st.info("No predictions have been saved on this app instance yet. Hosted temporary storage may reset.")
+
+elif page == "Lab validation":
+    st.subheader("Independent laboratory validation records")
+    st.caption("These records are stored separately and are never automatically added to model training.")
+    lab_path = Path("data/lab_validation_records.csv")
+    with st.form("lab_validation_form"):
+        sample_id = st.text_input("Sample / batch ID")
+        predicted = st.number_input("Predicted strength (MPa)", min_value=0.0, value=30.0, step=0.5)
+        observed = st.number_input("Laboratory measured strength (MPa)", min_value=0.0, value=30.0, step=0.5)
+        test_age = st.number_input("Test age (days)", min_value=1, max_value=365, value=28)
+        lab_notes = st.text_area("Notes (optional)")
+        save_lab = st.form_submit_button("Save laboratory comparison", type="primary")
+    if save_lab:
+        if not sample_id.strip():
+            st.error("Enter a sample or batch ID.")
+        else:
+            lab_path.parent.mkdir(parents=True, exist_ok=True)
+            record = {"sample_id": sample_id.strip(), "predicted_mpa": predicted, "observed_mpa": observed, "test_age_days": test_age, "absolute_error_mpa": abs(predicted-observed), "notes": lab_notes, "recorded_at": datetime.now().isoformat(timespec="seconds")}
+            pd.DataFrame([record]).to_csv(lab_path, mode="a", header=not lab_path.exists(), index=False)
+            st.success("Laboratory comparison saved separately. It has not changed the trained model.")
+    if lab_path.exists():
+        lab = pd.read_csv(lab_path)
+        st.dataframe(lab, use_container_width=True, hide_index=True)
+        st.download_button("Download laboratory records CSV", lab.to_csv(index=False), "concretewise_lab_validation.csv", "text/csv")
 
 elif page == "Model & validation":
     st.subheader("Model status and research validation")
