@@ -6,7 +6,7 @@ ConcreteWise is a research prototype that turns a Bayesian Additive Regression T
 
 ## What is in this repository
 
-- **Shiny application** in `app/`: Home, Mix Calculator, Model Explanation, Research and Validation, Prediction History, Lab Validation and About.
+- **Shiny application** in `app/`: Home, Mix Calculator, Prediction Results, Model Explanation, Research and Validation, Prediction History, Lab Validation and About.
 - **Input and decision modules** in `R/`: validation, model loading, posterior prediction, screening logic and PDF report generation.
 - **Training pipeline** in `scripts/train_bart_model.R`: downloads the UCI data, removes exact duplicate rows, creates independent training/calibration/test partitions, trains BART and calibrates predictive intervals.
 - **Tests** in `tests/testthat/` and a GitHub Actions workflow in `.github/workflows/`.
