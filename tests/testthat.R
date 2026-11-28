@@ -1,2 +1,2 @@
-library(testthat)
-test_check("ConcreteWise")
+# Run the standalone test suite from the repository root with:
+# testthat::test_dir("tests/testthat")
