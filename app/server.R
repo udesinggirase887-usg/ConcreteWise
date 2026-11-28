@@ -10,7 +10,8 @@ server <- function(input, output, session) {
   source(file.path(project_root,"R","safety_assessment.R"),local=TRUE)
   source(file.path(project_root,"R","load_model.R"),local=TRUE)
   source(file.path(project_root,"R","predict_strength.R"),local=TRUE)
-  source(file.path(project_root,"R","generate_report.R"),local=TRUE)\n  source(file.path(project_root,"R","record_lab_validation.R"),local=TRUE)
+  source(file.path(project_root,"R","generate_report.R"),local=TRUE)
+  source(file.path(project_root,"R","record_lab_validation.R"),local=TRUE)
   model <- load_concrete_model(file.path(project_root,"models","bart_concrete_model.rds"))
   result <- shiny::reactiveVal(NULL)
   history_file <- file.path(project_root,"data","prediction_history.csv")
@@ -175,7 +176,7 @@ server <- function(input, output, session) {
     tryCatch({
       row <- build_lab_validation_record(z,input$lab_mix_id,
         input$lab_material_source,input$lab_actual_strength,
-        input$lab_test_age,input$lab_notes %||% "")
+        input$lab_test_age,if(is.null(input$lab_notes)) "" else input$lab_notes)
       if(file.exists(lab_file))
         utils::write.table(row,lab_file,sep=",",row.names=FALSE,col.names=FALSE,append=TRUE)
       else utils::write.csv(row,lab_file,row.names=FALSE)
