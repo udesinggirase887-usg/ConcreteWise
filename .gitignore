@@ -10,7 +10,7 @@ data/raw/*
 !data/raw/.gitkeep
 data/concrete_strength.csv
 data/concrete_strength_clean.csv
-data/prediction_history.csv
+data/prediction_history.csv\ndata/lab_validation_records.csv
 models/*
 !models/.gitkeep
 
