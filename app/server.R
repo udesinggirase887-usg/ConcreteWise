@@ -110,9 +110,9 @@ server <- function(input, output, session) {
     cols <- switch(z$assessment$colour,success="#2D6A4F",
       warning="#B7791F",danger="#B42318")
     g <- ggplot2::ggplot(data.frame(x=1),ggplot2::aes(x=x)) +
-      ggplot2::geom_segment(ggplot2::aes(x=1,xend=1,y=p$lower,yend=p$upper),
+      ggplot2::geom_segment(ggplot2::aes(x=p$lower,xend=p$upper,y=1,yend=1),
         linewidth=3,colour=cols,lineend="round") +
-      ggplot2::geom_point(ggplot2::aes(y=p$prediction),size=5,colour="#183B56") +
+      ggplot2::geom_point(ggplot2::aes(x=p$prediction,y=1),size=5,colour="#183B56") +
       ggplot2::geom_hline(yintercept=z$target,linetype="dashed",
         colour="#D97706",linewidth=1) +
       ggplot2::scale_x_continuous(NULL,breaks=NULL) +
@@ -154,7 +154,7 @@ server <- function(input, output, session) {
       error=function(e)NULL)
   })
   output$history_table <- shiny::renderTable(history_data(),digits=2)
-  shiny::observeEvent(input$refresh_history,{history_data()})
+  shiny::observeEvent(input$refresh_history,{history_refresh(history_refresh()+1)})
 
 
   output$lab_linked_prediction <- shiny::renderUI({
@@ -166,7 +166,7 @@ server <- function(input, output, session) {
       shiny::p(paste("95% interval:",round(z$prediction$lower,2),"to",
         round(z$prediction$upper,2),"MPa | Target:",z$target,"MPa")))
   })
-  lab_file <- file.path(project_root,"data","lab_validation_records.csv")
+  lab_file <- file.path(project_root,"data","lab_validation_records.csv")\n  lab_refresh <- shiny::reactiveVal(0)
   shiny::observeEvent(input$save_lab_validation,{
     z <- result()
     if(is.null(z)) {
@@ -180,7 +180,7 @@ server <- function(input, output, session) {
       if(file.exists(lab_file))
         utils::write.table(row,lab_file,sep=",",row.names=FALSE,col.names=FALSE,append=TRUE)
       else utils::write.csv(row,lab_file,row.names=FALSE)
-      shiny::showNotification("Laboratory comparison saved locally.",type="message")
+      lab_refresh(lab_refresh()+1)\n      shiny::showNotification("Laboratory comparison saved locally.",type="message")
     },error=function(e) shiny::showNotification(conditionMessage(e),type="error"))
   })
   output$lab_validation_table <- shiny::renderTable({
