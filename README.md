@@ -80,8 +80,7 @@ The full BART configuration can take time to train. It creates:
 
 Local model/data artefacts, prediction history and laboratory comparison records are ignored by Git. Review any artifact and its size before deliberately adding it to a deployment bundle.
 
-## Testing
-
+## Train the BART model from GitHub (optional)\n\nThe repository also includes a manual GitHub Actions workflow. Open **Actions → Train BART model → Run workflow**, confirm the training run, and wait for it to finish. It uploads the fitted model and held-out evaluation CSVs as a temporary workflow artifact. Download that artifact and place `bart_concrete_model.rds` in `models/` before running the app locally. The artifact expires after 14 days. The workflow has not been started automatically.\n\n## Testing\n
 Run unit tests from the repository root:
 
 ```r
