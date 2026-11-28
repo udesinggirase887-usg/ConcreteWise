@@ -1,6 +1,7 @@
 # Fit the research BART model and independently calibrate its predictive interval.
 # The final test split is not used for model fitting or calibration selection.
 source("R/validate_inputs.R")
+source("R/interval_calibration.R")
 if(!requireNamespace("BART",quietly=TRUE)) install.packages("BART")
 if(!requireNamespace("readxl",quietly=TRUE)) install.packages("readxl")
 dir.create("models",showWarnings=FALSE)
@@ -54,20 +55,15 @@ posterior_predict <- function(newx) {
 set.seed(2027)
 cal_draws <- posterior_predict(x_cal)
 test_draws <- posterior_predict(x_test)
-interval_from_draws <- function(draws) {
-  cbind(lower=apply(draws,2,stats::quantile,.025,names=FALSE),
-    upper=apply(draws,2,stats::quantile,.975,names=FALSE),
-    point=apply(draws,2,stats::median))
-}
+interval_from_draws <- predictive_interval_from_draws
 cal_int <- interval_from_draws(cal_draws)
-scores <- pmax(cal_int[,"lower"]-cal$Strength,
-  cal$Strength-cal_int[,"upper"],0)
-conformal_prob <- min(1,ceiling((nrow(cal)+1)*.95)/nrow(cal))
-calibration_q <- unname(stats::quantile(scores,probs=conformal_prob,type=1))
-
+calibration_q <- split_conformal_expansion(cal_int[,"lower"],
+  cal_int[,"upper"],cal$Strength,level=.95)
 test_int <- interval_from_draws(test_draws)
-test_lo <- test_int[,"lower"]-calibration_q
-test_hi <- test_int[,"upper"]+calibration_q
+adjusted_test <- expand_predictive_interval(test_int[,"lower"],
+  test_int[,"upper"],calibration_q)
+test_lo <- adjusted_test$lower
+test_hi <- adjusted_test$upper
 y <- test$Strength
 pred <- test_int[,"point"]
 rmse <- sqrt(mean((y-pred)^2))
