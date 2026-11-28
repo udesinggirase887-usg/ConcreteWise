@@ -1,4 +1,7 @@
-source("R/validate_inputs.R")
+root <- getwd()
+if(!file.exists(file.path(root,"R","validate_inputs.R")))
+  root <- normalizePath(file.path(root,"../.."),mustWork=TRUE)
+source(file.path(root,"R","validate_inputs.R"))
 test_that("valid concrete inputs pass validation", {
   x <- list(Cement=350,BlastFurnaceSlag=0,FlyAsh=0,Water=180,
     Superplasticizer=5,CoarseAggregate=1000,FineAggregate=750,Age=28)
