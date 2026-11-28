@@ -33,3 +33,12 @@ test_that("out of training range produces a warning, not silent clipping", {
   expect_true(length(z$warnings)>0)
   expect_equal(z$values[["Cement"]],350)
 })
+
+test_that("unusual combinations are flagged against the joint training domain", {
+  source(file.path(root,"R","validate_inputs.R"))
+  x <- c(Cement=350,BlastFurnaceSlag=0,FlyAsh=0,Water=180,
+    Superplasticizer=5,CoarseAggregate=1000,FineAggregate=750,Age=28)
+  jd <- list(center=rep(0,8),scale=rep(1,8),
+    training_scaled=matrix(0,nrow=10,ncol=8),cutoff=1)
+  expect_length(joint_domain_warning(x,jd),1)
+})
