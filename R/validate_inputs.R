@@ -28,3 +28,16 @@ validate_mix_inputs <- function(x, domain = NULL) {
   }
   list(values = vals, warnings = unique(warnings))
 }
+
+# Flag unusual multivariate combinations even when every single variable is in range.
+joint_domain_warning <- function(values, joint_domain) {
+  if(is.null(joint_domain)) return(character())
+  point <- (as.numeric(values[concrete_predictors])-joint_domain$center)/joint_domain$scale
+  distances <- sqrt(rowSums(sweep(joint_domain$training_scaled,2,point,"-")^2))
+  nearest <- min(distances)
+  if(nearest > joint_domain$cutoff)
+    paste0("This ingredient combination is unusual relative to the training mixes ",
+      "(nearest-neighbour distance ",round(nearest,2),"; reference threshold ",
+      round(joint_domain$cutoff,2),"). Treat this as possible joint-domain extrapolation.")
+  else character()
+}
