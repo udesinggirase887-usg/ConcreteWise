@@ -114,6 +114,9 @@ if page == "Mix calculator":
                 st.markdown(f'<div class="metric-card"><div class="metric-label">{label}</div><div class="metric-value">{value}</div></div>', unsafe_allow_html=True)
         st.markdown(f"### {result['category']}")
         st.write(result["explanation"])
+        for issue in result.get("issues", []):
+            if "joint-domain warning" in issue:
+                st.warning(issue)
         fig, ax = plt.subplots(figsize=(9, 1.7))
         ax.hlines(0, result["lower"], result["upper"], linewidth=8, color="#4c91a6")
         ax.scatter([result["prediction"]], [0], s=110, color="#102b46", zorder=3, label="Median prediction")
