@@ -51,7 +51,8 @@ posterior_predict <- function(newx) {
     nrow=nrow(f),ncol=ncol(f))
   f+noise
 }
-set.seed(2027)\ncal_draws <- posterior_predict(x_cal)
+set.seed(2027)
+cal_draws <- posterior_predict(x_cal)
 test_draws <- posterior_predict(x_test)
 interval_from_draws <- function(draws) {
   cbind(lower=apply(draws,2,stats::quantile,.025,names=FALSE),
