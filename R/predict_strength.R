@@ -23,5 +23,5 @@ predict_concrete_strength <- function(model, values, level = 0.95) {
     stop("Predictive interval integrity check failed.")
   list(prediction=point,lower=lower,upper=upper,width=upper-lower,
     level=level,raw_lower=raw_lower,raw_upper=raw_upper,draws=y_draws,
-    calibration_q=q,calibration_method=model$metadata$calibration_method)
+    calibration_q=model$calibration_q,calibration_method=model$metadata$calibration_method)
 }
