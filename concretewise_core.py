@@ -49,7 +49,11 @@ def download_concrete_data(cache_dir: str | Path = "data/raw") -> pd.DataFrame:
 
 def predictive_interval(draws: np.ndarray, level: float = 0.95) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     """Return median and equal-tailed predictive bounds along axis 0."""
+    if not 0 < level < 1:
+        raise ValueError("Prediction interval level must be strictly between 0 and 1.")
     arr = np.asarray(draws, dtype=float)
+    if arr.size == 0 or not np.isfinite(arr).all():
+        raise ValueError("Predictive draws must be non-empty and finite.")
     if arr.ndim == 1:
         arr = arr[:, None]
     alpha = 1.0 - level
@@ -62,7 +66,18 @@ def predictive_interval(draws: np.ndarray, level: float = 0.95) -> tuple[np.ndar
 
 def conformal_expansion(lower: np.ndarray, upper: np.ndarray, actual: np.ndarray, level: float = 0.95) -> float:
     """Finite-sample split-conformal interval expansion using calibration data only."""
-    scores = np.maximum.reduce([np.asarray(lower) - actual, actual - np.asarray(upper), np.zeros_like(actual)])
+    if not 0 < level < 1:
+        raise ValueError("Conformal level must be strictly between 0 and 1.")
+    lower = np.asarray(lower, dtype=float)
+    upper = np.asarray(upper, dtype=float)
+    actual = np.asarray(actual, dtype=float)
+    if lower.shape != upper.shape or lower.shape != actual.shape or lower.size == 0:
+        raise ValueError("Calibration lower, upper and actual arrays must have the same non-empty shape.")
+    if not (np.isfinite(lower).all() and np.isfinite(upper).all() and np.isfinite(actual).all()):
+        raise ValueError("Calibration values must all be finite.")
+    if np.any(lower > upper):
+        raise ValueError("Calibration lower bounds cannot exceed upper bounds.")
+    scores = np.maximum.reduce([lower - actual, actual - upper, np.zeros_like(actual)])
     scores = np.sort(np.asarray(scores, dtype=float))
     n = len(scores)
     if n == 0:
@@ -244,6 +259,11 @@ def load_artifacts(model_dir: str | Path = MODEL_DIR):
 
 
 def predict_mix(artifacts: dict[str, Any], values: dict[str, float], level: float = 0.95) -> dict[str, Any]:
+    if not 0 < level < 1:
+        raise ValueError("Prediction interval level must be strictly between 0 and 1.")
+    target = values.get("target_strength")
+    if target is None or not np.isfinite(float(target)) or float(target) <= 0:
+        raise ValueError("Target strength must be a finite positive MPa value.")
     issues = validate_mix(values, artifacts["metadata"])
     hard_errors = [msg for msg in issues if "joint-domain warning" not in msg]
     if hard_errors:
