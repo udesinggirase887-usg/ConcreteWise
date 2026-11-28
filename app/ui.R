@@ -58,17 +58,34 @@ ui <- navbarPage(
         br(),br(),uiOutput("model_status")
       ),
       mainPanel(width=8,
-        h3("Prediction results"),
-        uiOutput("prediction_summary"),
-        plotlyOutput("interval_plot",height="260px"),
-        h4("What does this mean?"),
-        uiOutput("plain_explanation"),
-        downloadButton("download_report","Download PDF report"),
-        hr(),h4("Model influence"),
-        plotOutput("importance_plot",height="300px"),
-        p(class="text-muted small","Variable inclusion reflects how often a predictor is used in BART tree rules. It indicates predictive association, not causation.")
+        div(class="empty-state",
+          h3("Build your concrete mix"),
+          p("Enter the eight quantities, choose a target strength and select Predict. Your result will open on the Prediction Results page."),
+          div(class="notice",
+            strong("Before you start: "),
+            "Use kg/m³ for ingredients and days for age. Inputs outside the model's training domain will be flagged; they are not automatically adjusted."
+          ),
+          h4("What you will receive"),
+          tags$ul(
+            tags$li("A BART-based central strength estimate."),
+            tags$li("A 95% predictive interval for a future observation."),
+            tags$li("A preliminary comparison with your target strength."),
+            tags$li("A downloadable PDF summary.")
+          )
+        )
       )
     )
+  ),
+  tabPanel("Prediction Results", value="results",
+    h3("Concrete strength prediction"),
+    uiOutput("prediction_summary"),
+    plotlyOutput("interval_plot",height="280px"),
+    h4("Plain-language explanation"),
+    uiOutput("plain_explanation"),
+    downloadButton("download_report","Download PDF report"),
+    hr(),h4("Which ingredients influence the model?"),
+    plotOutput("importance_plot",height="300px"),
+    p(class="text-muted small","BART variable inclusion indicates predictive association, not causation.")
   ),
   tabPanel("Model explanation",
     h3("How ConcreteWise makes a prediction"),
