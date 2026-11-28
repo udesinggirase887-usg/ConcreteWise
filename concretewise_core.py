@@ -27,7 +27,8 @@ def download_concrete_data(cache_dir: str | Path = "data/raw") -> pd.DataFrame:
     cache.mkdir(parents=True, exist_ok=True)
     xls_path = cache / "Concrete_Data.xls"
     if not xls_path.exists():
-        import requests\n    response = requests.get(UCI_URL, timeout=90)
+        import requests
+    response = requests.get(UCI_URL, timeout=90)
         response.raise_for_status()
         archive_path = cache / "concrete_strength.zip"
         archive_path.write_bytes(response.content)
@@ -107,6 +108,8 @@ def validate_mix(values: dict[str, float], metadata: dict[str, Any]) -> list[str
 
 
 def _build_model(x_train: np.ndarray, y_train: np.ndarray, trees: int = 200):
+    import pymc as pm
+    import pymc_bart as pmb
     with pm.Model() as model:
         x_data = pm.Data("X", np.asarray(x_train, dtype=float))
         mu = pmb.BART("mu", X=x_data, Y=np.asarray(y_train, dtype=float), m=trees)
@@ -117,6 +120,7 @@ def _build_model(x_train: np.ndarray, y_train: np.ndarray, trees: int = 200):
 
 def _function_draws(model, x_data, idata, x_new: np.ndarray, seed: int = 2027) -> np.ndarray:
     """Draw f(x) from the fitted BART posterior at new covariates."""
+    import pymc as pm
     with model:
         x_data.set_value(np.asarray(x_new, dtype=float))
         pred = pm.sample_posterior_predictive(
@@ -147,6 +151,8 @@ def train_and_save(
     chains: int = 2,
 ) -> dict[str, Any]:
     """Train BART, conformal-calibrate on a separate split, and evaluate untouched test data."""
+    import pymc as pm
+    import pymc_bart as pmb
     out = Path(output_dir)
     out.mkdir(parents=True, exist_ok=True)
     data = download_concrete_data()
@@ -193,6 +199,13 @@ def train_and_save(
         "covered": covered,
     }).to_csv(out / "test_predictions.csv", index=False)
 
+    # Persist variable-inclusion frequencies when the diagnostic is available.
+    try:
+        vi, vi_labels = pmb.get_variable_inclusion(idata, x_train, model=model, labels=FEATURES)
+        pd.DataFrame({"feature": list(vi_labels), "relative_inclusion": np.asarray(vi).reshape(-1)}).to_csv(out / "variable_importance.csv", index=False)
+    except Exception:
+        pass
+
     # Persist the posterior and the training matrix; reconstruct the PyMC graph on app load.
     idata.to_netcdf(out / "pymc_bart_posterior.nc")
     train_frame = pd.DataFrame(x_train, columns=FEATURES)
@@ -224,15 +237,18 @@ def load_artifacts(model_dir: str | Path = MODEL_DIR):
         return None
     train = pd.read_csv(required[1])
     metadata = json.loads(required[2].read_text(encoding="utf-8"))
-    import arviz as az\n    idata = az.from_netcdf(required[0])
+    import arviz as az
+    import arviz as az
+    idata = az.from_netcdf(required[0])
     model, x_data = _build_model(train[FEATURES].to_numpy(), train[TARGET].to_numpy(), trees=int(metadata["metrics"]["trees"]))
     return {"model": model, "x_data": x_data, "idata": idata, "metadata": metadata}
 
 
 def predict_mix(artifacts: dict[str, Any], values: dict[str, float], level: float = 0.95) -> dict[str, Any]:
     issues = validate_mix(values, artifacts["metadata"])
-    if issues:
-        raise ValueError(" ".join(issues))
+    hard_errors = [msg for msg in issues if "joint-domain warning" not in msg]
+    if hard_errors:
+        raise ValueError(" ".join(hard_errors))
     x_new = np.array([[float(values[name]) for name in FEATURES]], dtype=float)
     draws = posterior_predictive_draws(
         artifacts["model"], artifacts["x_data"], artifacts["idata"], x_new,
