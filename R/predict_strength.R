@@ -5,7 +5,7 @@ predict_concrete_strength <- function(model, values, level = 0.95) {
   xmat <- as.matrix(x)
   storage.mode(xmat) <- "double"
   # predict.wbart returns posterior draws for f(x); sigma draws add future-observation noise.
-  f_draws <- predict(model$fit, newdata=xmat)
+  f_draws <- predict(model$fit, newdata=xmat, mu=model$fit$mu)
   f_draws <- as.matrix(f_draws)
   sigma_draws <- as.numeric(model$fit$sigma)
   if (nrow(f_draws) != length(sigma_draws) && ncol(f_draws) == length(sigma_draws))
@@ -21,7 +21,7 @@ predict_concrete_strength <- function(model, values, level = 0.95) {
   q <- model$calibration_q
   lower <- raw_lower - q
   upper <- raw_upper + q
-  list(prediction=mean(f_draws[,1]), lower=lower, upper=upper,
+  list(prediction=stats::median(y_draws), lower=lower, upper=upper,
        width=upper-lower, level=level, raw_lower=raw_lower,
        raw_upper=raw_upper, draws=y_draws,
        calibration_q=q, calibration_method=model$metadata$calibration_method)
