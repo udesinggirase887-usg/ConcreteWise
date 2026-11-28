@@ -204,7 +204,8 @@ server <- function(input, output, session) {
     if(!file.exists(lab_file)) return(NULL)
     tryCatch(utils::read.csv(lab_file,check.names=FALSE),error=function(e)NULL)
   },digits=2)
-\n  output$download_report <- shiny::downloadHandler(
+
+  output$download_report <- shiny::downloadHandler(
     filename=function() paste0("ConcreteWise_report_",
       format(Sys.Date(),"%Y%m%d"),".pdf"),
     content=function(file) {
