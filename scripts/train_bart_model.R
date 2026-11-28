@@ -100,13 +100,22 @@ write.csv(imp,"outputs/tables/bart_variable_inclusion.csv",row.names=FALSE)
 domain <- list(
   min=vapply(dat[,concrete_predictors,drop=FALSE],min,numeric(1)),
   max=vapply(dat[,concrete_predictors,drop=FALSE],max,numeric(1)))
+train_center <- colMeans(x_train)
+train_scale <- apply(x_train,2,stats::sd)
+train_scale[train_scale==0] <- 1
+train_scaled <- scale(x_train,center=train_center,scale=train_scale)
+nn_dist <- as.matrix(stats::dist(train_scaled))
+diag(nn_dist) <- Inf
+joint_cutoff <- unname(stats::quantile(apply(nn_dist,1,min),.99))
+joint_domain <- list(center=train_center,scale=train_scale,
+  training_scaled=train_scaled,cutoff=joint_cutoff)
 metadata <- list(model="BART (BART::wbart)",ntree=200,nskip=5000,ndpost=2000,
   calibration_method="Independent split-conformal interval expansion",
   nominal_level=.95,trained_at=as.character(Sys.time()),
   n_original=n_original,n_duplicates_removed=n_removed,n_unique=nrow(dat),
   n_train=nrow(train),n_calibration=nrow(cal),n_test=nrow(test),
   test_metrics=metrics,coverage_by_strength=by_group)
-artifact <- list(fit=fit,domain=domain,predictor_names=concrete_predictors,
+artifact <- list(fit=fit,domain=domain,joint_domain=joint_domain,predictor_names=concrete_predictors,
   calibration_q=calibration_q,metadata=metadata,importance=imp)
 saveRDS(artifact,"models/bart_concrete_model.rds")
 cat("Saved models/bart_concrete_model.rds\n")
