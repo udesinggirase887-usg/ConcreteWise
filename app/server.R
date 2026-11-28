@@ -58,6 +58,7 @@ server <- function(input, output, session) {
       obj <- list(inputs=checked$values,target=target,prediction=pred,
         assessment=assess,warnings=checked$warnings,created=as.character(Sys.time()))
       result(obj)
+      shiny::updateNavbarPage(session,"main_nav","results")
       row <- data.frame(Timestamp=obj$created,as.list(checked$values),
         Target=target,Predicted=pred$prediction,Lower95=pred$lower,
         Upper95=pred$upper,Assessment=assess$label,check.names=FALSE)
