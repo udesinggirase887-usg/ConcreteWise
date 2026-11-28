@@ -103,7 +103,7 @@ The original research poster's approximate performance figures are not hard-code
 - Historical UCI test coverage may be below the nominal 95%, particularly for stronger predicted mixes.
 - Split-conformal adjustment targets marginal coverage; subgroup undercoverage remains possible.
 - DART and heteroscedastic variance modelling need separate experiments and honest test evaluation.
-- The application has not been certified, deployed publicly or validated for production use. Lab Validation records predicted-versus-actual results locally but does not feed them into model training or recalibration.
+- The application has not been certified, deployed publicly or validated for production use. The Lab Validation page records mix/batch ID, material source, all entered mix quantities, testing age and actual strength alongside the saved prediction; records remain local and do not retrain the model. Lab Validation records predicted-versus-actual results locally but does not feed them into model training or recalibration.
 - Prediction history is stored locally in a CSV file; production hosting needs an explicit data-retention and access-control policy.
 
 ## Deployment
