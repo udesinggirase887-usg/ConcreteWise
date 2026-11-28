@@ -9,6 +9,7 @@ server <- function(input, output, session) {
   source(file.path(project_root,"R","validate_inputs.R"),local=TRUE)
   source(file.path(project_root,"R","safety_assessment.R"),local=TRUE)
   source(file.path(project_root,"R","load_model.R"),local=TRUE)
+  source(file.path(project_root,"R","interval_calibration.R"),local=TRUE)
   source(file.path(project_root,"R","predict_strength.R"),local=TRUE)
   source(file.path(project_root,"R","generate_report.R"),local=TRUE)
   source(file.path(project_root,"R","record_lab_validation.R"),local=TRUE)
