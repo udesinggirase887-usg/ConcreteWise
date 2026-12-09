@@ -33,17 +33,63 @@ html, body, [class*="css"] { font-family: 'DM Sans', sans-serif; }
 </style>
 """, unsafe_allow_html=True)
 
+
+st.markdown("""
+<style>
+:root { --cw-orange:#f28c28; --cw-charcoal:#20272d; --cw-concrete:#e9e8e4; --cw-muted:#78818a; }
+[data-testid="stAppViewContainer"] { background: radial-gradient(ellipse at 85% 0%, #f5eee5 0%, #eeece7 42%, #e7e8e7 100%); }
+[data-testid="stHeader"] { background: rgba(235,233,228,.78); }
+[data-testid="stSidebar"] { background: linear-gradient(180deg,#252c32,#171d22); }
+[data-testid="stSidebar"] * { color: #edf0f2 !important; }
+[data-testid="stSidebar"] [data-testid="stRadio"] label { padding: .38rem .55rem; border-radius: 8px; }
+[data-testid="stSidebar"] [data-testid="stRadio"] label:hover { background: rgba(242,140,40,.15); }
+.cw-topbar { display:flex; align-items:center; gap:13px; padding: .5rem .15rem 1rem; border-bottom:1px solid rgba(40,48,54,.12); margin-bottom:1.2rem; }
+.cw-brand-mark { width:42px;height:42px;border-radius:11px;background:linear-gradient(145deg,#ffad4c,#e87517);color:#20272d;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:1.05rem;box-shadow:0 7px 18px #e8751740; }
+.cw-brand-name { font-family:Manrope,sans-serif;font-weight:900;letter-spacing:.09em;color:#20272d;font-size:1.05rem;line-height:1.2; }
+.cw-brand-name span { color:#e87517; }
+.cw-brand-tag { color:#737a7e;font-size:.58rem;letter-spacing:.16em;font-weight:700;margin-top:3px; }
+.cw-topbar-right { margin-left:auto;color:#687178;font-size:.66rem;font-weight:800;letter-spacing:.12em;display:flex;align-items:center;gap:8px; }
+.cw-live-dot { width:7px;height:7px;border-radius:50%;background:#e87517;display:inline-block;box-shadow:0 0 0 4px #e8751722; }
+.cw-home-hero { position:relative;overflow:hidden;border-radius:24px;padding:2.8rem 2.5rem;background:linear-gradient(112deg,rgba(25,32,37,.98),rgba(48,57,62,.94)), repeating-linear-gradient(135deg,#fff0 0 13px,#ffffff08 13px 14px);color:white;box-shadow:0 22px 55px #22283125;animation:cw-rise .75s ease both; }
+.cw-home-hero:before { content:"";position:absolute;width:390px;height:390px;border:1px solid #f28c2840;border-radius:50%;right:-90px;top:-190px;box-shadow:0 0 0 35px #f28c2810,0 0 0 75px #f28c2809; }
+.cw-home-hero:after { content:"";position:absolute;right:8%;bottom:-55px;width:190px;height:190px;border:1px solid #f28c2870;transform:rotate(45deg);background:linear-gradient(135deg,#f28c2820,#fff0); }
+.cw-eyebrow { color:#ffad4c;font-size:.7rem;font-weight:800;letter-spacing:.2em;text-transform:uppercase; }
+.cw-home-hero h1 { color:#fff;font-family:Manrope,sans-serif;font-size:clamp(2.2rem,5vw,3.7rem);line-height:1.06;letter-spacing:-.045em;margin:.75rem 0;max-width:650px; }
+.cw-home-hero h1 span { color:#ff9a37; }
+.cw-home-hero p { color:#d0d5d7;font-size:1.02rem;max-width:610px;line-height:1.7; }
+.cw-hero-chip { display:inline-block;margin-top:1rem;padding:.48rem .8rem;border:1px solid #ffffff30;border-radius:30px;color:#f5f2ed;font-size:.72rem;letter-spacing:.04em;background:#ffffff0d; }
+.cw-section-kicker { color:#d9781d;font-size:.68rem;font-weight:900;letter-spacing:.17em;text-transform:uppercase;margin:1.7rem 0 .45rem; }
+.cw-feature { height:100%;background:rgba(255,255,255,.78);border:1px solid #d9d9d4;border-radius:17px;padding:1.15rem;box-shadow:0 8px 25px #252b3010;transition:transform .22s ease,box-shadow .22s ease;animation:cw-rise .65s ease both; }
+.cw-feature:hover { transform:translateY(-5px);box-shadow:0 15px 32px #252b3020;border-color:#efad70; }
+.cw-feature-icon { width:38px;height:38px;border-radius:11px;background:#fff0df;color:#d9781d;display:flex;align-items:center;justify-content:center;font-size:1.15rem;margin-bottom:.75rem; }
+.cw-feature h3 { color:#242c32;font-size:1rem;margin:0 0 .35rem;font-weight:800; }
+.cw-feature p { color:#68737b;font-size:.84rem;line-height:1.55;margin:0; }
+.cw-stat { background:#252d33;border-radius:14px;padding:1rem 1.1rem;color:white;border-bottom:3px solid #ed8728; }
+.cw-stat strong { display:block;color:#ffad4c;font-size:1.45rem;font-family:Manrope,sans-serif; }
+.cw-stat span { color:#d4d8da;font-size:.72rem;letter-spacing:.08em;text-transform:uppercase; }
+.cw-process { border-left:2px solid #e98b36;padding:.1rem 0 .8rem 1rem;margin-left:.45rem; }
+.cw-process strong { color:#273038; }
+.cw-process p { color:#6e777d;font-size:.84rem;margin:.2rem 0 0; }
+div.stButton > button[kind="primary"] { background:linear-gradient(100deg,#f39a3d,#e7771b);border:0;color:#20272d;font-weight:800;box-shadow:0 7px 18px #e7771b30; }
+div.stButton > button[kind="primary"]:hover { background:linear-gradient(100deg,#ffad4c,#e7771b);transform:translateY(-1px); }
+@keyframes cw-rise { from {opacity:0;transform:translateY(14px)} to {opacity:1;transform:translateY(0)} }
+@keyframes cw-glow { 0%,100% {box-shadow:0 0 0 0 #f28c2800} 50% {box-shadow:0 0 0 7px #f28c2815} }
+@media (prefers-reduced-motion: reduce) { *,*::before,*::after {animation:none !important;transition:none !important;scroll-behavior:auto !important;} }
+</style>
+""", unsafe_allow_html=True)
+
 MODEL_DIR = Path("models")
 st.markdown("""
-<div class="hero">
-  <h1>ConcreteWise</h1>
-  <p>Bayesian concrete-strength prediction · 95% predictive uncertainty · preliminary mix screening</p>
+<div class="cw-topbar">
+  <div class="cw-brand-mark">CW</div>
+  <div><div class="cw-brand-name">CONCRETE<span>WISE</span></div><div class="cw-brand-tag">INTELLIGENT CONCRETE MIX ANALYTICS</div></div>
+  <div class="cw-topbar-right">BAYESIAN AI <span class="cw-live-dot"></span> RESEARCH PROTOTYPE</div>
 </div>
 """, unsafe_allow_html=True)
 
 with st.sidebar:
     st.markdown("### 🏗️ ConcreteWise")
-    page = st.radio("Workspace", ["Mix calculator", "Model & validation", "Prediction history", "Lab validation", "About"], label_visibility="collapsed")
+    page = st.radio("Workspace", ["Home", "Mix calculator", "Model & validation", "Prediction history", "Lab validation", "About"], label_visibility="collapsed")
     st.divider()
     st.caption("Research prototype · UCI concrete-strength data")
     st.caption("Not a structural design or batch-acceptance tool.")
@@ -54,7 +100,44 @@ def get_artifacts():
 
 artifacts = get_artifacts()
 
-if page == "Mix calculator":
+if page == "Home":
+    st.markdown("""
+    <section class="cw-home-hero">
+      <div class="cw-eyebrow">Engineering intelligence · Built for better decisions</div>
+      <h1>Build with confidence.<br><span>Understand the uncertainty.</span></h1>
+      <p>Explore concrete mix proportions with Bayesian strength prediction and uncertainty-aware screening. A research-focused workspace for engineers, mix designers and construction teams.</p>
+      <div class="cw-hero-chip">BART MODEL &nbsp;·&nbsp; 95% PREDICTIVE INTERVAL &nbsp;·&nbsp; MIX DESIGN EXPLORATION</div>
+    </section>
+    """, unsafe_allow_html=True)
+    st.markdown('<div class="cw-section-kicker">The ConcreteWise workspace</div>', unsafe_allow_html=True)
+    feature_cols = st.columns(3)
+    feature_cards = [
+        ("🧪", "Mix calculator", "Enter eight mix ingredients and age to explore predicted compressive strength and its uncertainty."),
+        ("📈", "Model & validation", "Review model status, held-out evaluation metrics and the research workflow."),
+        ("📋", "Traceable records", "Review prediction history and keep independent laboratory comparisons separate."),
+    ]
+    for col, (icon, title, description) in zip(feature_cols, feature_cards):
+        with col:
+            st.markdown(f'<div class="cw-feature"><div class="cw-feature-icon">{icon}</div><h3>{title}</h3><p>{description}</p></div>', unsafe_allow_html=True)
+    st.markdown('<div class="cw-section-kicker">A transparent workflow</div>', unsafe_allow_html=True)
+    p1, p2, p3 = st.columns(3)
+    for col, number, heading, detail in [
+        (p1, "01", "Describe the mix", "Provide ingredient quantities and concrete age in the supported units."),
+        (p2, "02", "Estimate with BART", "Use posterior predictive draws to represent model and residual uncertainty."),
+        (p3, "03", "Screen the result", "Compare the interval with the target and review the limitations before decisions."),
+    ]:
+        with col:
+            st.markdown(f'<div class="cw-process"><strong>{number} · {heading}</strong><p>{detail}</p></div>', unsafe_allow_html=True)
+    st.markdown('<div class="cw-section-kicker">Research configuration</div>', unsafe_allow_html=True)
+    a, b, c, d = st.columns(4)
+    for col, value, label in [(a,"BART","Bayesian tree ensemble"),(b,"95%","Predictive interval"),(c,"8","Mix input variables"),(d,"MPa","Strength output unit")]:
+        with col:
+            st.markdown(f'<div class="cw-stat"><strong>{value}</strong><span>{label}</span></div>', unsafe_allow_html=True)
+    st.info("Model status is shown on the Model & validation page. No strength estimate is produced until a genuine trained model artifact is available.")
+    st.caption("ConcreteWise is a research screening prototype—not structural design approval, code compliance, batch acceptance or a guarantee of achieved strength.")
+    st.markdown("[Open the GitHub project](https://github.com/udesinggirase887-usg/ConcreteWise)")
+
+elif page == "Mix calculator":
     st.subheader("Concrete mix calculator")
     st.write("Enter the mix quantities and target strength. All ingredient quantities are in kg/m³.")
     if artifacts is None:
