@@ -54,3 +54,40 @@ def test_conformal_rejects_inverted_bounds():
     import pytest
     with pytest.raises(ValueError):
         conformal_expansion(np.array([4.0]), np.array([3.0]), np.array([3.5]))
+
+
+
+def _domain_metadata():
+    from concretewise_core import FEATURES
+    center = np.zeros(len(FEATURES))
+    return {
+        "ranges": {name: [0.0, 2000.0] for name in FEATURES},
+        "joint_center": center.tolist(),
+        "joint_scale": np.ones(len(FEATURES)).tolist(),
+        "training_scaled": [center.tolist()],
+        "joint_cutoff": 100.0,
+    }
+
+
+def test_validate_mix_rejects_non_numeric_inputs():
+    import pytest
+    from concretewise_core import FEATURES, validate_mix
+    values = {name: 1.0 for name in FEATURES}
+    values["Cement"] = "not-a-number"
+    assert "must be numeric" in validate_mix(values, _domain_metadata())[0]
+
+
+def test_validate_mix_reports_missing_inputs():
+    from concretewise_core import FEATURES, validate_mix
+    values = {name: 1.0 for name in FEATURES[:-1]}
+    assert "Missing input" in validate_mix(values, _domain_metadata())[0]
+
+
+def test_validate_mix_rejects_invalid_domain_metadata():
+    import pytest
+    from concretewise_core import FEATURES, validate_mix
+    values = {name: 1.0 for name in FEATURES}
+    metadata = _domain_metadata()
+    metadata["training_scaled"] = []
+    with pytest.raises(ValueError, match="training-domain"):
+        validate_mix(values, metadata)
